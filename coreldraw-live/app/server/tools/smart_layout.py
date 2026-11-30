@@ -669,7 +669,7 @@ def reedit_active_document(search_text: str, replace_text: str) -> ToolResult:
         for p in doc.Pages:
             for s in p.Shapes:
                 try:
-                    if s.Type == 3:  # cdrTextShape
+                    if s.Type == 6:  # cdrTextShape
                         txt = ""
                         for getter in [lambda: s.Text.Story.Text, lambda: s.Text.Contents, lambda: str(s.Text.Story)]:
                             try:

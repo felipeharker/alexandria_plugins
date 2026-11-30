@@ -3,7 +3,7 @@
 from core.connection import get_connection
 from core.models import ToolResult
 
-_CDR_TEXT_SHAPE = 3
+_CDR_TEXT_SHAPE = 6  # cdrTextShape
 _CDR_PARAGRAPH_TEXT = 1
 _CDR_MILLIMETER = 3
 _ALIGNMENT_MAP = {"left": 0, "center": 3, "right": 1, "none": 0}
@@ -46,10 +46,9 @@ def _find_text_shape(shape_id: str):
 
 def _get_text_content(text) -> str:
     for getter in (
+        lambda: text.Story.Text,
         lambda: text.Contents,
         lambda: text.GetContents(),
-        lambda: text.Story.Text,
-        lambda: text.Story,
     ):
         try:
             value = getter()
@@ -62,9 +61,9 @@ def _get_text_content(text) -> str:
 
 def _set_text_content(text, content: str) -> None:
     for setter in (
+        lambda: setattr(text.Story, "Text", content),
         lambda: setattr(text, "Contents", content),
         lambda: text.SetContents(2, content),
-        lambda: setattr(text, "Story", content),
     ):
         try:
             setter()

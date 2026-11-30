@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from core.models import ToolResult
-from core.operations import apply_operations_raw, inspect_document_raw
+from core.operations import apply_operations_raw, inspect_document_raw, resolve_page
 from core.sessions import session_manager
 from tools import export as export_tools
 
@@ -105,7 +105,9 @@ def inspect_document(
     session_id: Optional[str] = None,
     corel_session: Optional[str] = None,
 ) -> ToolResult:
-    """Inspect the exact session document using top-left millimetre coordinates and stable shape IDs."""
+    """Inspect one page of the session document: every shape's ID, type, layer and top-left millimetre bounds, and
+    the words of each text shape. page_index 0 is the page open in CorelDRAW, 1..N a page by number. Shapes on a
+    master layer (title blocks) are listed on every page with master_layer: true."""
     try:
         session_id = _sid(session_id, corel_session)
         payload = session_manager.execute(
@@ -122,15 +124,25 @@ def apply_operations(
     expected_revision: int,
     label: str,
     operations: list[dict[str, Any]],
+    page_index: int = 0,
     session_id: Optional[str] = None,
     corel_session: Optional[str] = None,
 ) -> ToolResult:
-    """Apply an atomic, single-undo batch to the attached live document; all geometry is page-top-left mm."""
+    """Apply an atomic, single-undo batch to one page (page_index as in inspect_document); geometry is top-left mm.
+
+    Each operation is {"op": ..., "target": shape_id or unique name, ...}:
+    text.set_content {value}; text.replace {find, replace, occurrence?, rgb?|cmyk?} changes one occurrence in
+    place, keeping the rest of the text's formatting and line breaks; text.set_color {rgb|cmyk, find?, occurrence?}
+    colours the whole text or one occurrence; text.set_style {font_family?, font_size_pt?, bold?};
+    text.create_frame {bounds, text, font_family?, font_size_pt?}; shape.set_bounds {bounds}; shape.move {x, y};
+    shape.resize {width, height}; shape.rotate {angle_degrees}; shape.create_rectangle {bounds, corner_radius?};
+    shape.delete; fill.set_rgb {value}; fill.set_cmyk {value}; page.append {width_mm?, height_mm?}.
+    bounds is {x, y, width, height}. A failed operation undoes the whole batch."""
     try:
         session_id = _sid(session_id, corel_session)
         payload = session_manager.execute(
             session_id,
-            lambda doc: apply_operations_raw(doc, operations),
+            lambda doc: apply_operations_raw(doc, operations, page_index),
             mutation=True,
             expected_revision=expected_revision,
             label=label or "AI edit",
@@ -232,10 +244,11 @@ def render_preview(
     destination_path: str,
     width_px: int = 800,
     overwrite: bool = False,
+    page_index: int = 0,
     session_id: Optional[str] = None,
     corel_session: Optional[str] = None,
 ) -> ToolResult:
-    """Render the attached document page to a PNG without saving or changing the CDR file."""
+    """Render one page (page_index as in inspect_document) to a PNG without saving or changing the CDR file."""
     try:
         session_id = _sid(session_id, corel_session)
         path = _validated_destination(
@@ -245,7 +258,16 @@ def render_preview(
         )
 
         def _preview(doc):
-            result = export_tools.export_preview_png(str(path), width_px=width_px)
+            previous_page = doc.ActivePage
+            page = resolve_page(doc, page_index)
+            switched = int(page.Index) != int(previous_page.Index)
+            if switched:
+                page.Activate()
+            try:
+                result = export_tools.export_preview_png(str(path), width_px=width_px)
+            finally:
+                if switched:
+                    previous_page.Activate()
             if not result.success:
                 raise RuntimeError(result.error or "Preview export failed")
             return result.data or {"path": str(path)}

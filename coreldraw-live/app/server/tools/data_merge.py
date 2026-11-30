@@ -72,7 +72,7 @@ def merge_record(template_path: str, data: dict, output_path: str) -> ToolResult
                 shapes = page.Shapes
                 for s in shapes:
                     try:
-                        if s.Type == 3 and s.Name == key:  # cdrTextShape
+                        if s.Type == 6 and s.Name == key:  # cdrTextShape
                             s.Text.Story = str(value)
                             replaced[key] = str(value)[:30]
                             break

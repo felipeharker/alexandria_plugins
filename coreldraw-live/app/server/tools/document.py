@@ -231,7 +231,7 @@ def get_document_info() -> ToolResult:
             shapes = page.Shapes
             shapes_count = shapes.Count
             for s in shapes:
-                if s.Type == 3:  # cdrTextShape
+                if s.Type == 6:  # cdrTextShape
                     text_shapes += 1
         except Exception:
             pass
@@ -292,7 +292,7 @@ def list_all_text_shapes(page_index: int = 0, content_preview_len: int = 40) -> 
             # 判断是否文字形状：Type==3 快速路径，失败则 duck-typing
             is_text = False
             try:
-                is_text = s.Type == 3
+                is_text = s.Type == 6  # cdrTextShape
             except Exception:
                 pass
             if not is_text:
