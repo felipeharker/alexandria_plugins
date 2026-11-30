@@ -31,9 +31,9 @@ A design request from `list_design_requests` carries `project_number`, which is 
 
 ## On a PC
 
-Alexandria's plugin for Claude carries this folder. Its setup (`../install.ps1`) copies it to `%USERPROFILE%\.alexandria\claude_connectors\squarecoil` and gives it a Python of its own, and the plugin starts it from there with `squarecoil-mcp.cmd`.
+Alexandria's `squarecoil` plugin for Claude carries this folder. Its setup (`../setup.ps1`) copies it to `%USERPROFILE%\.alexandria\claude_connectors\squarecoil` and gives it a Python of its own, and the plugin starts it from there with `squarecoil-mcp.cmd`.
 
-Everyone signs in with their own SquareCoil login, once. The setup window runs `squarecoil.py login`: it checks the username and password against SquareCoil and only then keeps them in Windows Credential Manager as `alexandria/squarecoil/ariasigns`, never in a file. To change the login, run `python squarecoil.py login` again, or double-click Set Up Connectors in `%USERPROFILE%\.alexandria\claude_connectors\source`; to remove it, delete `alexandria/squarecoil/ariasigns` in Credential Manager (Windows Credentials, Generic).
+Everyone signs in with their own SquareCoil login, once. The setup window runs `squarecoil.py login`: it checks the username and password against SquareCoil and only then keeps them in Windows Credential Manager as `alexandria/squarecoil/ariasigns`, never in a file. To change the login, run `python squarecoil.py login` again, or double-click Set Up SquareCoil Connector in `%USERPROFILE%\.alexandria\claude_connectors\source\squarecoil`; to remove it, delete `alexandria/squarecoil/ariasigns` in Credential Manager (Windows Credentials, Generic).
 
 ## Other MCP clients
 

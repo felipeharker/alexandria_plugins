@@ -1,6 +1,6 @@
 # coreldraw-live, as Alexandria ships it
 
-The MCP server that lets Claude work in the document open in CorelDRAW, through CorelDRAW's own automation (COM) on the same PC. `../install.ps1` copies this folder to `%USERPROFILE%\.alexandria\claude_connectors\coreldraw`, and gives it its own Python. Alexandria's plugin for Claude starts it from there, as `coreldraw-live`.
+The MCP server that lets Claude work in the document open in CorelDRAW, through CorelDRAW's own automation (COM) on the same PC. The `coreldraw-live` plugin's setup (`../setup.ps1`) copies this folder to `%USERPROFILE%\.alexandria\claude_connectors\coreldraw`, and gives it its own Python. The plugin starts it from there.
 
 It is **CorelDRAW Live MCP 0.2.2** by 深圳市玄熵智能科技有限责任公司 (Xuanshang Intelligent Technology Co., Ltd., Shenzhen), under the Apache License 2.0: see `LICENSE` and `NOTICE`. Taken from https://github.com/CubicDev1/corel-mcp at its only upstream commit (`235affb`, 2026-08-01). That repo has had no commit since, and its earlier home, https://github.com/wuguirongsg/coreldraw-mcp, stops at 0.1.0, so Alexandria carries its own copy rather than installing from either.
 
@@ -32,4 +32,4 @@ Left out, because the connector doesn't use them: the bundled chat agent and its
 uv pip compile requirements.in --python-version 3.12 --python-platform x86_64-pc-windows-msvc --generate-hashes --no-header -o requirements.txt
 ```
 
-Then run `..\install.ps1` and try the server in CorelDRAW before releasing. The installer rebuilds a PC's Python when this file changes.
+Then run `..\setup.ps1` and try the server in CorelDRAW before releasing. The setup rebuilds a PC's Python when this file changes.

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "squarecoil": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "${CLAUDE_PLUGIN_ROOT}\\start.cmd"
+      ]
+    }
+  }
+}

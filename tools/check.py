@@ -2,12 +2,12 @@
 
 Changes nothing. It says, in this order:
 
-1. Which Alexandria plugin Claude has here, and whether it is the version in this repository.
-2. Whether the servers the plugin starts are set up (Rhino, CorelDRAW, SquareCoil), from install.ps1 -Status.
+1. Which of Alexandria's three plugins Claude has here, and whether each is the version in this repository.
+2. Whether each plugin's server is set up (Rhino, CorelDRAW, SquareCoil), from its setup.ps1 -Check.
 3. Whether McNeel's Rhino-MCP-Platform package is the newest.
-4. Anything that starts a connector a second time, or still carries the connectors from before they came
-   with the plugin: old plugins, entries in Claude's settings, a Claude Desktop extension, old folders,
-   the Alexandria packages in Rhino and on the office drive.
+4. Anything that starts a connector a second time, or is left from before the plugins carried their own
+   servers: entries in Claude's settings, a Claude Desktop extension, old folders, the Alexandria packages
+   in Rhino and on the office drive.
 
 A line starting with x is something to fix, and says how. Python standard library only.
 """
@@ -22,16 +22,19 @@ import threading
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PLUGIN = REPO / "alexandria"  # the plugin: its servers, its setup and what starts them
+PLUGINS = {  # each a folder here, a plugin in Claude and a server: its name, and its setup's launcher
+    "rhino-mcp-platform": "Set Up Rhino Connector",
+    "coreldraw-live": "Set Up CorelDRAW Connector",
+    "squarecoil": "Set Up SquareCoil Connector",
+}
 APPDATA = Path(os.environ.get("APPDATA", ""))
 LOCALAPPDATA = Path(os.environ.get("LOCALAPPDATA", ""))
-INSTALLED = Path.home() / ".alexandria" / "claude_connectors"  # where install.ps1 puts the servers
+INSTALLED = Path.home() / ".alexandria" / "claude_connectors"  # where each setup.ps1 puts its server
 RHINO_PACKAGES = APPDATA / "McNeel" / "Rhinoceros" / "packages" / "8.0"
 DESKTOP = [Path(p) for p in glob.glob(str(LOCALAPPDATA / "Packages" / "Claude_*" / "LocalCache" / "Roaming" / "Claude"))]
 DESKTOP.append(APPDATA / "Claude")  # the Claude Desktop that isn't from the Microsoft Store
-CONNECTORS = ("rhino-mcp-platform", "coreldraw-live", "squarecoil")  # the servers' names, and the old plugins'
 OFFICE = r"\\aria-design\Aria Projects\ARIA LLC\12_Aria_Architectural Design Standards Files\alexandria_packages"
-SETUP = "double-click Set Up Connectors in " + str(INSTALLED / "source")
+UPLOAD = "the Claude organization's plugins"
 
 problems = 0
 
@@ -73,55 +76,54 @@ def exists(path: str, seconds: int = 8) -> bool | None:
     return found[0] if found else None
 
 
-def check_plugin() -> None:
-    want = first_line(PLUGIN / "VERSION")
-    manifest = read_json(PLUGIN / ".claude-plugin" / "plugin.json").get("version")
-    print(f"\nThe plugin in Claude (this repository has alexandria {want})")
-    if manifest != want:
-        say("x", f"alexandria/VERSION says {want} and plugin.json says {manifest}: make them the same")
+def check_plugins() -> None:
+    print("\nThe plugins in Claude")
     seen: dict[str, set[str]] = {}
-    grok = False
+    grok: set[str] = set()
     for folder in DESKTOP:
         for path in folder.glob("rpm/*/*/plugin_*/.claude-plugin/plugin.json"):
             about = read_json(path)
-            if about.get("name") == "alexandria" or about.get("name") in CONNECTORS:
-                seen.setdefault(about["name"], set()).add(str(about.get("version", "?")))
-                grok = grok or (path.parent.parent / ".grok-plugin").exists()
-    have = seen.pop("alexandria", set())
-    if want in have:
-        say("ok", f"Claude has alexandria {want}")
-    elif have:
-        say("x", f"Claude has alexandria {', '.join(sorted(have))}, not {want}: upload dist/alexandria.zip"
-                 " (python tools/make_zip.py) to the Claude organization's plugins")
-    else:
-        say("x", "Claude doesn't have the alexandria plugin on this PC: upload dist/alexandria.zip"
-                 " (python tools/make_zip.py) to the Claude organization's plugins, on by default")
-    for name, versions in sorted(seen.items()):
-        say("x", f"Claude still has the old plugin {name} {', '.join(sorted(versions))}, which starts the same"
-                 " connector a second time: delete it from the Claude organization's plugins")
-    if grok:
-        say(" ", "(the old plugins carry Grok's files, which go with them)")
+            name = about.get("name")
+            if name in PLUGINS or name == "alexandria":
+                seen.setdefault(name, set()).add(str(about.get("version", "?")))
+                if (path.parent.parent / ".grok-plugin").exists():
+                    grok.add(name)
+    for name in PLUGINS:
+        want = first_line(REPO / name / "VERSION")
+        manifest = read_json(REPO / name / ".claude-plugin" / "plugin.json").get("version")
+        if manifest != want:
+            say("x", f"{name}/VERSION says {want} and its plugin.json says {manifest}: make them the same")
+        have = seen.get(name, set())
+        if want in have:
+            say("ok", f"{name} {want}")
+        elif have:
+            say("x", f"{name}: Claude has {', '.join(sorted(have))}, this repository {want}"
+                     + (", and Claude's copy carries Grok's files" if name in grok else "")
+                     + f": upload dist/{name}.zip (python tools/make_zip.py) over it in {UPLOAD}")
+        else:
+            say("x", f"{name}: Claude doesn't have it on this PC: upload dist/{name}.zip (python tools/make_zip.py)"
+                     f" to {UPLOAD}, on by default")
+    if "alexandria" in seen:
+        say("x", f"Claude has a combined `alexandria` plugin, which starts all three a second time: delete it from {UPLOAD}")
 
 
 def check_servers() -> None:
-    want, have = first_line(PLUGIN / "VERSION"), first_line(INSTALLED / "VERSION")
     print(f"\nThe servers on this PC ({INSTALLED})")
-    if have == want:
-        say("ok", f"set up by alexandria {have}")
-    else:
-        say("x", f"set up by alexandria {have or 'nothing yet'}, and this repository has {want}: run"
-                 f" \"{PLUGIN / 'Set Up Connectors.cmd'}\"")
-    code, out = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(PLUGIN / "install.ps1"), "-Status"])
-    rows = [line.split("\t") for line in out.splitlines() if line.count("\t") == 2]
-    if not rows:
-        say("x", "install.ps1 -Status said nothing: " + out[:200])
-    for key, state, what in rows:
-        if state == "ok":
-            say("ok", f"{key}: {what}")
+    for name, launcher in PLUGINS.items():
+        want, have = first_line(REPO / name / "VERSION"), first_line(INSTALLED / f"{name}.version")
+        _, out = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(REPO / name / "setup.ps1"), "-Check"])
+        state, _, what = (out.splitlines() or [""])[-1].partition("\t")
+        if state == "ok" and have == want:
+            say("ok", f"{name}: set up by plugin {have}")
+        elif state == "ok":
+            say("x", f"{name}: set up by plugin {have or '(none)'}, this repository has {want}:"
+                     f" run \"{REPO / name / (launcher + '.cmd')}\"")
         elif state in ("absent", "skipped"):
-            say("-", f"{key}: {what}")
+            say("-", f"{name}: {what}")
+        elif state in ("todo", "failed"):
+            say("x", f"{name}: {what}. To fix it, double-click {launcher} in {INSTALLED / 'source' / name}")
         else:
-            say("x", f"{key}: {what}. To fix it, {SETUP}")
+            say("x", f"{name}: setup.ps1 -Check said: {out[:200]}")
 
 
 def check_rhino_package() -> None:
@@ -145,13 +147,13 @@ def check_rhino_package() -> None:
 
 
 def from_our_folder(server: dict) -> bool:
-    """Whether a settings entry runs something from the servers' folder: one the setup wrote up to 2.21."""
+    """Whether a settings entry runs something from the servers' folder: one the old installer wrote up to 2.21."""
     words = [str(server.get("command", ""))] + [str(a) for a in server.get("args", [])]
     return any(".alexandria\\claude_connectors" in w.lower() for w in words)
 
 
 def check_twice() -> None:
-    print("\nStarted twice, or left over from before the plugin")
+    print("\nStarted twice, or left over from before")
     before = problems
     configs = [("Claude Code's settings", Path.home() / ".claude.json")]
     configs += [("Claude Desktop's settings", folder / "claude_desktop_config.json") for folder in DESKTOP]
@@ -159,23 +161,24 @@ def check_twice() -> None:
         servers = read_json(path).get("mcpServers") or {}
         for name, server in sorted(servers.items()):
             if from_our_folder(server):
-                say("x", f"{label} still start {name}, beside the plugin. To take it out, {SETUP}")
+                say("x", f"{label} still start {name}, beside its plugin: take that entry out"
+                         + (f" (claude mcp remove {name} -s user)" if "Code" in label else f" of {path}"))
             elif name == "rhino":
                 say("x", f"{label} start `rhino`, the community rhinomcp server: a second Rhino connector, which"
                          " can't reach Rhino without its own Rhino plugin. Remove it: claude mcp remove rhino -s user")
     for folder in DESKTOP:
         for ext in sorted((folder / "Claude Extensions").glob("*")):
-            twin = next((name for name in CONNECTORS if name in ext.name.lower()), None)
+            twin = next((name for name in PLUGINS if name in ext.name.lower()), None)
             if twin:
-                say("x", f"Claude Desktop's extension {ext.name} starts {twin} beside the plugin: remove it in"
+                say("x", f"Claude Desktop's extension {ext.name} starts {twin} beside its plugin: remove it in"
                          " Claude Desktop, Settings, Extensions")
-    for name in CONNECTORS:
+    for name in PLUGINS:
         local = Path.home() / ".cursor" / "plugins" / "local" / name
         if local.is_dir():
             say("x", f"{local} is a plugin copy made for Grok, which Alexandria no longer serves: delete it")
     old = APPDATA / "Claude" / "mcp-servers" / "corel-mcp"
     if old.is_dir():
-        say("x", f"{old} is the CorelDRAW server from before the plugin, which nothing starts: delete it")
+        say("x", f"{old} is the CorelDRAW server from before the plugins, which nothing starts: delete it")
     for package in sorted(RHINO_PACKAGES.glob("Alexandria*/*/shared/claude_connectors")) if RHINO_PACKAGES.exists() else []:
         say("x", f"{package.parents[2].name} {package.parents[1].name} in Rhino still carries the connectors:"
                  " update the Alexandria packages to 2.23 or later")
@@ -185,11 +188,11 @@ def check_twice() -> None:
     elif office is None:
         say("?", "the office drive wasn't reached, so it wasn't looked at")
     if problems == before:
-        say("ok", "nothing: each connector starts once, from the plugin")
+        say("ok", "nothing: each connector starts once, from its plugin")
 
 
 def main() -> int:
-    check_plugin()
+    check_plugins()
     check_servers()
     check_rhino_package()
     check_twice()

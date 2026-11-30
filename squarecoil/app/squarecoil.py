@@ -18,7 +18,7 @@ design request lists are what dashboard.php?show=2 loads into its page (a POST t
 dashboard_designs.php, action=1), so they break only if SquareCoil changes those lists' layout.
 Each person signs in with their own SquareCoil login, once: `login` checks it against SquareCoil
 and keeps it in Windows Credential Manager under the name in CREDENTIAL_TARGET, never in a file.
-Alexandria's connector installer (../install.ps1) runs `login` the first time.
+The squarecoil plugin's setup (../setup.ps1) runs `login` the first time.
 """
 from __future__ import annotations
 
@@ -86,8 +86,8 @@ def read_login() -> tuple[str, str]:
     pointer = ctypes.POINTER(CREDENTIAL)()
     if not advapi.CredReadW(CREDENTIAL_TARGET, CRED_TYPE_GENERIC, 0, ctypes.byref(pointer)):
         raise SquareCoilError(
-            "No SquareCoil login is stored on this PC. Sign in by double-clicking Set Up Connectors in "
-            r"%USERPROFILE%\.alexandria\claude_connectors\source, or run `python squarecoil.py login` "
+            "No SquareCoil login is stored on this PC. Sign in by double-clicking Set Up SquareCoil Connector in "
+            r"%USERPROFILE%\.alexandria\claude_connectors\source\squarecoil, or run `python squarecoil.py login` "
             f"(it is kept in Windows Credential Manager as {CREDENTIAL_TARGET})."
         )
     try:
@@ -376,7 +376,7 @@ class SquareCoil:
             if given:
                 raise SquareCoilError("SquareCoil did not accept that username and password.")
             raise SquareCoilError("SquareCoil did not accept the stored login. Sign in again by double-clicking "
-                                  r"Set Up Connectors in %USERPROFILE%\.alexandria\claude_connectors\source, "
+                                  r"Set Up SquareCoil Connector in %USERPROFILE%\.alexandria\claude_connectors\source\squarecoil, "
                                   "or run `python squarecoil.py login`.")
         self._signed_in = True
 

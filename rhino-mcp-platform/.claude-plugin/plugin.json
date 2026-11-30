@@ -1,0 +1,8 @@
+{
+  "name": "rhino-mcp-platform",
+  "description": "Rhino 8 and Grasshopper, through McNeel's Rhino-MCP-Platform.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Alexandria, Aria Signs"
+  }
+}
