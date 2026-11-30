@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "rhino-mcp-platform": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "${CLAUDE_PLUGIN_ROOT}\\start.cmd",
+        "rhino"
+      ]
+    },
+    "coreldraw-live": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "${CLAUDE_PLUGIN_ROOT}\\start.cmd",
+        "coreldraw"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1",
+        "COREL_ATTACH_POLICY": "existing_only",
+        "COREL_TOOL_PROFILE": "compact"
+      }
+    },
+    "squarecoil": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "${CLAUDE_PLUGIN_ROOT}\\start.cmd",
+        "squarecoil"
+      ]
+    }
+  }
+}

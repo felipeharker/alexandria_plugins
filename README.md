@@ -1,38 +1,79 @@
 # alexandria_plugins
 
-Alexandria's connectors as plugins, for Claude and Grok. Nothing else is here: a Claude plugin is one command, which starts a server Alexandria's installer has already put on the PC, and the Grok plugin is a skill's text.
+Alexandria's connectors for Claude, at Aria Signs. This repository is the one place they live: the plugin Claude gets, the servers it starts, and the setup that puts them on a PC.
 
-| Plugin | In | Reaches | Needs on the PC |
-|---|---|---|---|
-| `rhino-mcp-platform` | Claude | Rhino 8 and Grasshopper | Rhino 8 with McNeel's Rhino-MCP-Platform package |
-| `coreldraw-live` | Claude | The document open in CorelDRAW | CorelDRAW |
-| `squarecoil` | Claude | Aria's SquareCoil, read-only | Your own SquareCoil login, stored by the installer |
-| `squarecoil` (skill) | Grok | Aria's SquareCoil, read-only, through its command line on your PC | The same, and Grok's desktop app with local execution on |
+A connector lets Claude work inside a program or system. There are three, and they come as one plugin, `alexandria`:
 
-Grok starts a plugin's server on its own cloud computer, which has none of these servers and nobody's login, so Grok gets SquareCoil as a skill instead: it runs SquareCoil's command line on your PC. Rhino and CorelDRAW have no Grok plugin.
+| Connector | Lets Claude work in | Needs on the PC |
+|---|---|---|
+| `rhino-mcp-platform` | Rhino 8 and Grasshopper | Rhino 8.19 or later |
+| `coreldraw-live` | The document open in CorelDRAW | CorelDRAW |
+| `squarecoil` | Aria's projects in SquareCoil, read-only | Your own SquareCoil login |
 
-## Before a plugin works
+## How a PC gets them
 
-Run **Alexandria Setup** or **Install Connectors** on Rhino's Alexandria Tools tab once, or `Install AI Connectors.cmd` from the shared Alexandria packages folder on a PC without Rhino. That installs the servers and SquareCoil's command line, and asks for your SquareCoil login. A plugin without them says so and stops.
+Nobody installs anything. The plugin is on by default in the team's Claude organization, and it carries everything it needs.
 
-## Adding it to Claude
+1. Claude starts, and with it the plugin.
+2. The first time on a PC, a window called **Set Up Connectors** opens by itself. It installs what each connector needs, skips a connector whose program isn't on the PC, and asks for your SquareCoil username and password once.
+3. When the window says Done, quit Claude from its tray icon (right-click, Quit) and open it again. The connectors are there.
 
-They are the organization's plugins: an owner adds them in the organization's plugin settings, and members get them in Claude Desktop and Claude Code.
+The same window opens again, by itself, whenever a newer plugin arrives.
 
-## Adding it to Grok
+Rhino, the Alexandria packages, the office drive and the hub carry no connectors. Claude is the only way they reach a PC.
 
-Dashboard, Plugins, Marketplaces, Add marketplace, Import from a repository, with this repository's address:
+## If something is off
+
+Everything the setup installs is in one folder: `%USERPROFILE%\.alexandria\claude_connectors`.
+
+- **Run the setup again:** open that folder's `source` folder and double-click **Set Up Connectors**. It only does what is missing.
+- **SquareCoil password changed, or you skipped the login:** the same, and it asks again.
+- **See what happened:** `install.log` in that folder.
+- **Remove them:** turn the Alexandria plugin off in Claude first, or it sets them up again. Then, in PowerShell:
+
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.alexandria\claude_connectors\source\install.ps1" -Uninstall
+  ```
+
+  That deletes the folder and takes your SquareCoil login out of Windows Credential Manager. McNeel's Rhino-MCP-Platform package stays in Rhino; uninstall it in Rhino's Package Manager.
+
+## What is in here
 
 ```
-https://github.com/felipeharker/alexandria_plugins
+alexandria_plugins/
+  alexandria/                 the plugin: this folder is what Claude gets
+    .claude-plugin/plugin.json  its name and version
+    .mcp.json                   the three connectors, each started through start.cmd
+    start.cmd                   starts a connector, or opens the setup when the PC isn't set up for this version
+    install.ps1                 the setup
+    Set Up Connectors.cmd       runs the setup in a window
+    VERSION                     the plugin's version, which start.cmd compares with the PC's
+    coreldraw/                  the CorelDRAW server
+    squarecoil/                 the SquareCoil server
+  .claude-plugin/marketplace.json   the list Claude reads when this repository is added as a marketplace
+  tools/check.py              where the connectors stand on this PC
+  tools/make_zip.py           zips the plugin for the Claude organization
 ```
 
-Then each person, in Grok's desktop app on their Windows PC: Settings, Computer, Execution on this computer, Ask every time (Grok asks before each command) or Always allow. If the skill doesn't show, paste `plugins/squarecoil-grok/skills/squarecoil/SKILL.md` into a new skill and publish it to the team.
+Rhino's server is McNeel's own Rhino-MCP-Platform package, which the setup installs into Rhino from McNeel's server, so it has no folder here.
 
-The repository is public, so nobody needs to be given access to it. It holds no code and no data.
+## Changing a connector
 
-## Don't edit here
+1. Edit it in `alexandria/`.
+2. Write the new version in three places, all the same: `alexandria/VERSION`, `alexandria/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. Without a new version, PCs keep what they have.
+3. Run `python tools/make_zip.py`. It refuses to zip when the versions differ, and writes `dist/alexandria.zip`.
+4. In the Claude organization's plugin settings, upload `dist/alexandria.zip` over the `alexandria` plugin, on by default.
+5. Commit and push.
+6. Run `python tools/check.py` on a PC to see that it took.
 
-This repository is written by a workflow from Alexandria's private management repository, where the plugins are edited (`agent_connectors/plugins/`), each time that repository's main branch changes. A change made here is overwritten by the next one.
+To try a change before uploading it, start Claude Code with the folder: `claude --plugin-dir alexandria`. Claude Code can also take the plugin straight from this repository:
 
-Each client reads its own list of plugins at the root: `.claude-plugin/marketplace.json` for Claude, and `.grok-plugin/` and `.cursor-plugin/` (the importer in Grok's dashboard is Cursor's) for Grok.
+```
+/plugin install alexandria --marketplace felipeharker/alexandria_plugins
+```
+
+## What stays out
+
+This repository is public, so nothing private goes in it: no client names, no logins, no saved SquareCoil pages. The SquareCoil server's tests run against saved pages that hold client names, so they are in the private `alexandria_management` repository, in `connector_tests/squarecoil/`. Each person's SquareCoil login is in Windows Credential Manager on their own PC, never in a file.
+
+Claude is the only client. There are no Grok files here.

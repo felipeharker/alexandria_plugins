@@ -1,0 +1,5 @@
+__pycache__/
+.venv/
+logs/
+# the plugin zipped for uploading to the Claude organization (tools/make_zip.py)
+dist/
