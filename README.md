@@ -58,6 +58,17 @@ alexandria_plugins/
   tools/make_zip.py             zips each plugin for the Claude organization
 ```
 
+## The skills plugin
+
+[`permits`](permits/) is a plugin with no connector: two skills, in `permits/skills/`, that read the office's Permit Tracker on the X: drive.
+
+| Skill | What it does |
+|---|---|
+| `permit-query` | Says where a permit stands, or lists the permits waiting on something. Read-only. |
+| `permit-request` | Checks the job isn't tracked already, gathers the details and hands back a filled-in Permit Request form link for the person to submit. |
+
+It has a `plugin.json` and a `VERSION` and nothing else: no server, no setup window, nothing installed on the PC, so `tools/check.py` doesn't list it. A new skill is a new folder, `permits/skills/<name>/SKILL.md`, and a new version.
+
 ## Changing a plugin
 
 1. Edit it in its folder. Anything a Claude plugin can hold goes there too: a `skills/` folder, commands, more servers in `.mcp.json`.

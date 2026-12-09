@@ -35,7 +35,9 @@ def make(name: str, listed: dict) -> list[str]:
         wrong.append(f"{name}: marketplace.json says {listed[name].get('version')}, VERSION says {version}")
     if listed[name].get("source") != f"./{name}":
         wrong.append(f"{name}: marketplace.json's source should be ./{name}")
-    for server, how in json.loads((plugin / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"].items():
+    mcp = plugin / ".mcp.json"  # a skills-only plugin, such as permits, has none
+    servers = json.loads(mcp.read_text(encoding="utf-8"))["mcpServers"] if mcp.is_file() else {}
+    for server, how in servers.items():
         if how.get("command") != "cmd" or how.get("args") != START:
             wrong.append(f"{name}: .mcp.json's {server} doesn't start through start.cmd")
     files = sorted(p for p in plugin.rglob("*") if p.is_file() and not SKIP_FOLDERS & set(p.relative_to(plugin).parts))

@@ -5,6 +5,7 @@ Alexandria's connectors (MCP) for Claude: three plugins, `rhino-mcp-platform/`, 
 - **Three plugins, each on its own** (Felipe, 2026-11-30: "i want to be able to work with them and add to them individually"). Never merge them into one plugin, and never make one depend on another's files: each folder is zipped and uploaded by itself. The same helper code in each `setup.ps1` is deliberate.
 - **This repository is public.** No client names, logins, saved SquareCoil pages or anything from another repository. The SquareCoil tests hold client names, so they live in `alexandria_management/connector_tests/squarecoil/` and import the code from `squarecoil/app/` here.
 - **Claude only.** No Grok, Cursor or other client's files or wording.
+- **`permits/` is skills only**: `skills/<name>/SKILL.md`, a `plugin.json` and a `VERSION`, with no server, `start.cmd` or setup. Its examples use made-up jobs and names; the real ones are client names.
 - **Connectors are edited here and nowhere else.** `alexandria_phoenix`, the hub and the office drive carry none; don't add an installer, a download or a toolbar button for them.
 - **A change reaches the team only with a new version** of that plugin, the same in its `VERSION`, its `.claude-plugin/plugin.json` and its row in `.claude-plugin/marketplace.json`, zipped by `tools/make_zip.py` and uploaded to the Claude organization by Felipe.
 - **`start.cmd` writes nothing to standard output**: that is the server's line to Claude. Messages go to standard error.
