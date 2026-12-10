@@ -8,7 +8,7 @@
     {
       "name": "permits",
       "description": "Sign permits at Aria: where a permit stands, and starting a permit request. Skills only, read-only on the office's Permit Tracker.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "./permits"
     },
     {

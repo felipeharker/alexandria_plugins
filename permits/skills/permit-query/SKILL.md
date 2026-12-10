@@ -11,8 +11,8 @@ Answer questions about sign permits from the Permit Tracker. Never change the tr
 
 The Permit Tracker is `permit_tracker.xlsx`. Read it from either place, whichever you can reach. Both are read only.
 
-1. **SharePoint/OneDrive (works from anywhere, including the user's phone):** [permit_tracker.xlsx](https://netorgft5834519-my.sharepoint.com/:x:/g/personal/rnd_ariasigns_com/IQDZ1tx3zvRPRZexgg9JibBTAejZeEfbcqxE8ZhYoM93oZI?e=ggKOMj), at the root of rnd@ariasigns.com's OneDrive. Download a fresh copy each time with DownloadFile (connection `dashboard-team-97913114-Onedrive`, fileId `01FNHQ3JOZ23OHPTXUJ5CZPMMCB5EYTMCT`, or path `permit_tracker.xlsx`), then open it on your computer. If that id isn't found, search the OneDrive for `permit_tracker` and use the hit's id.
-2. **Network drive:** `X:\ARIA LLC\13_Permitting_Workflow\permit_tracker.xlsx`, or the `permits.csv` and `permit_requests.csv` copies beside it. The X: drive is reached only through the user's office computer while it is online.
+1. **SharePoint (works from anywhere, including the user's phone):** [permit_tracker.xlsx](https://netorgft5834519-my.sharepoint.com/:x:/g/personal/rnd_ariasigns_com/IQDZ1tx3zvRPRZexgg9JibBTAejZeEfbcqxE8ZhYoM93oZI?e=ggKOMj), at the root of the R&D account's OneDrive. Read it through your OneDrive or SharePoint connector, by that link, by the name `permit_tracker.xlsx` or by its file id `01FNHQ3JOZ23OHPTXUJ5CZPMMCB5EYTMCT`, and take a fresh copy each time. On the team's shared OneDrive connection, `dashboard-team-97913114-Onedrive`, that is DownloadFile with that file id or the path `permit_tracker.xlsx`. If the id isn't found, search the OneDrive for `permit_tracker`. The link opens only for someone signed in to Aria's Microsoft 365, so fetching it as a plain web page doesn't work.
+2. **Network drive:** `X:\ARIA LLC\13_Permitting_Workflow\permit_tracker.xlsx`, or the `permits.csv` and `permit_requests.csv` copies beside it. The X: drive is reached only through the user's office computer while it is on.
 
 If you can reach neither, say so in one line and ask the user to attach the workbook or the two CSVs. Never answer from memory or an older copy. Never edit, upload over or rename the tracker in either place.
 
@@ -50,7 +50,7 @@ For a list ("what's waiting on final inspection", "what does Arthur have in perm
 
 - **Say when a row isn't confirmed.** If the To check column has text, add "Not confirmed:" and what it says.
 - **Say how old the news is.** Give the Last update date with every status. If it is more than 30 days old, say the status may be out of date and the office manager can confirm it.
-- **Read only.** Never edit, save over or add to the tracker or its CSVs. To add a permit, use the `permit-request` skill. To change a status, the user tells the office manager.
+- **Read only.** Never edit, save over or add to the tracker or its CSVs, on the network drive or on SharePoint. To add a permit, use the `permit-request` skill. To change a status, the user tells the office manager.
 - **Dates as M/D/YY**, such as 12/2/26.
 - **Short answers.** One job is a few lines. A list is one table.
 - **No contact details.** Don't repeat a client's or owner's phone number or email, even if a cell holds one.

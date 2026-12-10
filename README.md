@@ -60,7 +60,7 @@ alexandria_plugins/
 
 ## The skills plugin
 
-[`permits`](permits/) is a plugin with no connector: two skills, in `permits/skills/`, that read the office's Permit Tracker on the X: drive.
+[`permits`](permits/) is a plugin with no connector: two skills, in `permits/skills/`, that read the office's Permit Tracker, from its SharePoint copy or from the X: drive.
 
 | Skill | What it does |
 |---|---|
