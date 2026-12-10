@@ -11,7 +11,7 @@ You don't submit the form. You fill in what you can and give the user a link. Th
 
 ## Where things are
 
-- **Permit Tracker:** `permit_tracker.xlsx`, tabs Permits and Permit Requests. It is on SharePoint, [permit_tracker.xlsx](https://netorgft5834519-my.sharepoint.com/:x:/g/personal/rnd_ariasigns_com/IQDZ1tx3zvRPRZexgg9JibBTAejZeEfbcqxE8ZhYoM93oZI?e=ggKOMj) at the root of the R&D account's OneDrive (file id `01FNHQ3JOZ23OHPTXUJ5CZPMMCB5EYTMCT`), and on the office's network drive, `X:\ARIA LLC\13_Permitting_Workflow\permit_tracker.xlsx`. Read it the same way the `permit-query` skill does, from whichever place you can reach, and only to read. If you can reach neither, skip step 1 and say so.
+- **Permit Tracker:** `permit_tracker.xlsx`, tabs Permits and Permit Requests. It is on SharePoint, at the root of the R&D account's OneDrive (file id `01FNHQ3JOZ23OHPTXUJ5CZPMMCB5EYTMCT`), and on the office's network drive, `X:\ARIA LLC\13_Permitting_Workflow\permit_tracker.xlsx`. Read it the same way the `permit-query` skill does, from whichever place you can reach, and only to read. If you can reach neither, skip step 1 and say so.
 - **Permit Request form:** `https://tally.so/r/ArdXYN`
 
 ## Steps
